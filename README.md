@@ -1,14 +1,17 @@
 # vpn-cli
 
 Start and stop the Check Point Endpoint Security VPN (`trac`) from an AI agent without the
-agent ever seeing the password. Each connect, and each password change, needs Touch ID.
+agent ever seeing the password. Each connect, and each password change, needs Touch ID
+(or your Mac password when Touch ID isn't available).
 
 | Command | Approval | What it does |
 |---|---|---|
-| `sudo vpnctl set-password [user@site]` | Touch ID, then you type the password | Saves or replaces the password for `user@site` in the System keychain. Without an argument, uses the client's active site and its username |
-| `sudo vpnctl up` | Touch ID | Connects to the client's active site as its configured username; the password never appears on a command line |
+| `sudo vpnctl set-password [user@site]` | Touch ID¹, then you type the VPN password | Saves or replaces the password for `user@site` in the System keychain. Without an argument, uses the client's active site and its username |
+| `sudo vpnctl up` | Touch ID¹ | Connects to the client's active site as its configured username; the password never appears on a command line |
 | `sudo vpnctl down` | none | Disconnects |
 | `sudo vpnctl status` | none | Shows the connection state |
+
+¹ Or the macOS password dialog when Touch ID isn't available.
 
 No sudoers rule is installed, so `sudo vpnctl` asks for your Mac password like any other sudo
 command.
@@ -75,9 +78,10 @@ Uninstall with `./uninstall.sh` (add `--purge` to also delete the stored passwor
   through `launchctl asuser`. Run `sudo vpnctl up` once from a normal Terminal to check all four.
 - **Password-only authentication.** If the site needs a password plus an OTP or token, `trac`
   reports "Multiple authentication methods is not supported in command line" and this won't work.
-- Touch ID only by default. For fallback to your Mac password (lid closed, keyboard without
-  Touch ID), change the policy in `touchid-gate.swift` to `.deviceOwnerAuthentication`. Only a
-  person can type into that system dialog.
+- **Touch ID when available, Mac password otherwise.** While Touch ID works, the prompt is
+  Touch ID only (no "Enter Password" button). When it isn't available (lid closed, keyboard
+  without Touch ID, no enrolled finger, or locked out after failed scans), `touchid-gate` shows
+  the macOS password dialog instead. That's a system dialog, not the agent's terminal.
 
 ## Alternative without the Swift helper
 
